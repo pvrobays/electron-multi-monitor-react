@@ -1,6 +1,6 @@
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 
 const numberOfWindowsToOpen = 2;
 
@@ -11,18 +11,33 @@ ipcMain.on('multi-monitor:get-count', (event) => {
     event.returnValue = numberOfWindowsToOpen;
 });
 
+function closeOtherWindows() {
+    const windowsToClose = otherWindows;
+    otherWindows = [];
+    for (const win of windowsToClose) {
+        if (!win.isDestroyed()) {
+            win.close();
+        }
+    }
+}
+
 function destroyAllMonitors() {
-    for (const win of otherWindows) {
+    const windowsToDestroy = otherWindows;
+    otherWindows = [];
+    for (const win of windowsToDestroy) {
         if (!win.isDestroyed()) {
             win.destroy();
         }
     }
-    otherWindows = [];
 
     if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.destroy();
     }
     mainWindow = null;
+}
+
+function handleReadyError(err) {
+    console.error('Failed to initialize multi-monitor windows:', err);
 }
 
 async function onReady() {
@@ -50,9 +65,25 @@ async function onReady() {
         },
     });
 
-    mainWindow.webContents.setWindowOpenHandler(({ frameName }) => {
+    mainWindow.webContents.on('did-start-navigation', (_event, _url, isInPlace, isMainFrame) => {
+        if (isMainFrame && !isInPlace) {
+            closeOtherWindows();
+        }
+    });
+
+    mainWindow.webContents.setWindowOpenHandler(({ url, frameName }) => {
         if (!frameName.startsWith('MM-other')) {
-            return { action: 'allow' };
+            try {
+                const parsed = new URL(url);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    shell.openExternal(url).catch((err) => {
+                        console.error('Failed to open external URL:', err);
+                    });
+                }
+            } catch {
+                // Ignore malformed URLs
+            }
+            return { action: 'deny' };
         }
 
         return {
@@ -95,7 +126,7 @@ async function onReady() {
             console.info('Other window received url navigation which it will send to the main window:', navUrl);
             e.preventDefault();
             domLoaded = false;
-            mainWindow.loadURL(navUrl);
+            mainWindow.loadURL(navUrl).catch(handleReadyError);
         });
 
         childWindow.on('closed', () => {
@@ -105,12 +136,7 @@ async function onReady() {
 
     mainWindow.on('closed', () => {
         mainWindow = null;
-        for (const win of otherWindows) {
-            if (!win.isDestroyed()) {
-                win.close();
-            }
-        }
-        otherWindows = [];
+        closeOtherWindows();
     });
 
     const url = pathToFileURL(path.join(__dirname, 'app', 'index.html')).href;
@@ -118,7 +144,7 @@ async function onReady() {
     console.log("Monitor windows are opened & loaded!");
 }
 
-app.whenReady().then(onReady);
+app.whenReady().then(onReady).catch(handleReadyError);
 
 app.on('window-all-closed', function() {
     if (process.platform !== 'darwin') {
@@ -131,6 +157,6 @@ app.on('window-all-closed', function() {
 
 app.on('activate', function() {
     if (mainWindow === null) {
-        onReady();
+        onReady().catch(handleReadyError);
     }
 });

@@ -21,13 +21,22 @@ import { AppFactory } from "./AppFactory";
 
     window.app = app;
 
+    let hasRendered = false;
     const renderApp = () => {
+        if (hasRendered) {
+            return;
+        }
+        hasRendered = true;
         const rootElement = document.getElementById("root") ?? document.body;
         const root = createRoot(rootElement);
         root.render(<AppComponent app={ app } />);
     };
 
     const { electronMultiMonitor } = window;
+    if (!electronMultiMonitor) {
+        return;
+    }
+
     if (electronMultiMonitor.otherMonitors.length >= electronMultiMonitor.numberOfMonitors - 1) {
         renderApp();
     } else {

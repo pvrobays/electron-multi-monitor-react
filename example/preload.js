@@ -3,6 +3,7 @@ const { ipcRenderer } = require('electron');
 if (!window.opener) {
     const numberOfMonitors = ipcRenderer.sendSync('multi-monitor:get-count');
     const numberOfOthersToOpen = Math.max(0, numberOfMonitors - 1);
+    let hasFiredReady = false;
 
     const electronMultiMonitor = {
         mainWindow: window,
@@ -10,14 +11,17 @@ if (!window.opener) {
         otherMonitors: [],
         onReady: undefined,
         registerOtherMonitor(otherWindow) {
-            this.otherMonitors.push({
-                window: otherWindow,
-                get htmlRoot() {
-                    return otherWindow.document.body;
-                },
-            });
+            if (!this.otherMonitors.some((monitor) => monitor.window === otherWindow)) {
+                this.otherMonitors.push({
+                    window: otherWindow,
+                    get htmlRoot() {
+                        return otherWindow.document.body;
+                    },
+                });
+            }
 
-            if (this.otherMonitors.length >= numberOfOthersToOpen && typeof this.onReady === 'function') {
+            if (!hasFiredReady && this.otherMonitors.length >= numberOfOthersToOpen && typeof this.onReady === 'function') {
+                hasFiredReady = true;
                 this.onReady(this);
             }
 

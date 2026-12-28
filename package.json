@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Create multi monitor applications using React web development",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
     "build": "rimraf ./dist && tsc",
     "build-example-app": "cd example/app && webpack-cli --config=webpack.config.js --mode=development",
@@ -39,7 +40,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "electron": "^45.8.2",
-    "electron-multi-monitor": "^1.0.0",
     "jest": "^30.5.2",
     "jest-junit": "^17.0.0",
     "mobx": "^7.1.9",

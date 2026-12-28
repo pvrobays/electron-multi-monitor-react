@@ -1,5 +1,5 @@
 ﻿interface Window {
-    electronMultiMonitor: IElectronMultiMonitor;
+    electronMultiMonitor?: IElectronMultiMonitor;
     app?: unknown;
 }
 
