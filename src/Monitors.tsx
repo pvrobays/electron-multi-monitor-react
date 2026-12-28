@@ -8,13 +8,13 @@ export interface MonitorProps {
 }
 
 export interface IMonitorsProps {
-    monitorRenderer: (props: MonitorProps) => JSX.Element | JSX.Element[] | string | null | undefined;
+    monitorRenderer: (props: MonitorProps) => React.ReactNode;
 }
 
 export class Monitors extends React.Component<IMonitorsProps> {
     private readonly _mainWindow: Window;
 
-    constructor(props) {
+    constructor(props: IMonitorsProps) {
         super(props);
 
         this._mainWindow = window;
@@ -58,12 +58,14 @@ export class Monitors extends React.Component<IMonitorsProps> {
                 currentWindow: value.window,
                 monitorRank: index + 2,
                 numberOfMonitors: numberOfMonitors
-            }), value.htmlRoot)
+            }), value.htmlRoot, `monitor-${index + 2}`)
         );
 
-        return [
-            mainMonitorComponent,
-            ...otherMonitorComponents
-        ];
+        return (
+            <>
+                {mainMonitorComponent}
+                {otherMonitorComponents}
+            </>
+        );
     }
 }

@@ -1,20 +1,17 @@
 ﻿{
   "compilerOptions": {
     "declaration": true,
-    "emitDecoratorMetadata": true,
     "esModuleInterop": true,
-    "experimentalDecorators": true,
     "forceConsistentCasingInFileNames": true,
     "jsx": "react",
     "module": "commonjs",
-    "moduleResolution": "node",
     "noImplicitAny": false,
     "outDir": "dist",
     "removeComments": false,
+    "rootDir": "src",
     "skipLibCheck": true,
     "sourceMap": false,
     "strictNullChecks": true,
-    "suppressImplicitAnyIndexErrors": true,
     "target": "ESNext",
     "typeRoots": [
       "./node_modules/@types",
@@ -22,13 +19,15 @@
     ]
   },
   "include": [
-    "./"
+    "./src"
   ],
   "exclude": [
     "node_modules",
+    "dist",
     "out",
     "obj",
     "bin",
-    "example"
+    "example",
+    "src/**/*.test.ts"
   ]
 }
