@@ -3,6 +3,7 @@
 export interface ILayoutComponentProps {
     rank: number;
     numberOfMonitors: number;
+    children?: React.ReactNode;
 }
 
 /**

@@ -8,19 +8,19 @@ export interface IPicturesListComponentProps {
     picturesStore?: IPicturesStore
 }
 
-@injectFromApp<IPicturesListComponentProps>(stores => ({
-    picturesStore: stores.picturesStore
-}))
-@observer
-export class PicturesListComponent extends React.Component<IPicturesListComponentProps> {
+class PicturesListComponentBase extends React.Component<IPicturesListComponentProps> {
 
     render() {
         const { pictureIds } = this.props.picturesStore!;
 
         return <div className="pure-g">
             {
-                pictureIds.map(pictureId => <PicturesListPictureComponent pictureId={ pictureId } />)
+                pictureIds.map(pictureId => <PicturesListPictureComponent key={ pictureId } pictureId={ pictureId } />)
             }
         </div>;
     }
 }
+
+export const PicturesListComponent = injectFromApp(stores => ({
+    picturesStore: stores.picturesStore
+}))(observer(PicturesListComponentBase));

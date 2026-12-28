@@ -8,13 +8,13 @@ export interface MonitorProps {
 }
 
 export interface IMonitorsProps {
-    monitorRenderer: (props: MonitorProps) => JSX.Element | JSX.Element[] | string | null | undefined;
+    monitorRenderer: (props: MonitorProps) => React.ReactNode;
 }
 
 export class Monitors extends React.Component<IMonitorsProps> {
     private readonly _mainWindow: Window;
 
-    constructor(props) {
+    constructor(props: IMonitorsProps) {
         super(props);
 
         this._mainWindow = window;
@@ -25,7 +25,13 @@ export class Monitors extends React.Component<IMonitorsProps> {
             
             //Remove all child elements from the htmlRoot; React Portal doesn't remove those by default
             for (const otherMonitor of otherMonitors) {
+                if (!otherMonitor.window || otherMonitor.window.closed) {
+                    continue;
+                }
                 const { htmlRoot } = otherMonitor;
+                if (!htmlRoot) {
+                    continue;
+                }
                 while (htmlRoot.firstChild) {
                     htmlRoot.removeChild(htmlRoot.firstChild);
                 }
@@ -53,17 +59,22 @@ export class Monitors extends React.Component<IMonitorsProps> {
             numberOfMonitors: numberOfMonitors
         });
 
-        const otherMonitorComponents = otherMonitors.map((value, index) =>
-            ReactDOM.createPortal(monitorRenderer({
+        const otherMonitorComponents = otherMonitors.map((value, index) => {
+            if (!value.window || value.window.closed || !value.htmlRoot) {
+                return null;
+            }
+            return ReactDOM.createPortal(monitorRenderer({
                 currentWindow: value.window,
                 monitorRank: index + 2,
                 numberOfMonitors: numberOfMonitors
-            }), value.htmlRoot)
-        );
+            }), value.htmlRoot, `monitor-${index + 2}`);
+        });
 
-        return [
-            mainMonitorComponent,
-            ...otherMonitorComponents
-        ];
+        return (
+            <>
+                {mainMonitorComponent}
+                {otherMonitorComponents}
+            </>
+        );
     }
 }

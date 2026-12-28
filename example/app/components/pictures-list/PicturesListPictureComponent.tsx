@@ -8,11 +8,7 @@ export interface IPicturesListPictureComponentProps {
     picturesStore?: IPicturesStore;
 }
 
-@injectFromApp<IPicturesListPictureComponentProps>(stores => ({
-    picturesStore: stores.picturesStore
-}))
-@observer
-export class PicturesListPictureComponent extends React.Component<IPicturesListPictureComponentProps> {
+class PicturesListPictureComponentBase extends React.Component<IPicturesListPictureComponentProps> {
 
     private select = (pictureId: string) => {
         console.log(`🎆 clicked on pictureId ${ pictureId }`);
@@ -24,7 +20,6 @@ export class PicturesListPictureComponent extends React.Component<IPicturesListP
         const { selectedPictureId } = picturesStore!;
 
         return <div className={ `pure-u-1-5 picture-container ${ selectedPictureId === pictureId ? "selected" : "" }` }
-                    key={ pictureId }
                     onClick={ () => this.select(pictureId) }>
             <h3 className="picture-title">{ pictureId }</h3>
             <div  className="pure-img picture-placeholder">
@@ -33,3 +28,7 @@ export class PicturesListPictureComponent extends React.Component<IPicturesListP
         </div>
     }
 }
+
+export const PicturesListPictureComponent = injectFromApp(stores => ({
+    picturesStore: stores.picturesStore
+}))(observer(PicturesListPictureComponentBase));

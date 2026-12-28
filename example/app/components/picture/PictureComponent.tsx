@@ -8,11 +8,7 @@ export interface IPictureComponentProps {
     picturesStore?: IPicturesStore;
 }
 
-@injectFromApp<IPictureComponentProps>(stores => ({
-    picturesStore: stores.picturesStore
-}))
-@observer
-export class PictureComponent extends React.Component<IPictureComponentProps> {
+class PictureComponentBase extends React.Component<IPictureComponentProps> {
 
     private closePicture = () => {
         this.props.picturesStore!.setSelectedPictureId(null);
@@ -54,3 +50,7 @@ export class PictureComponent extends React.Component<IPictureComponentProps> {
         </div>;
     }
 }
+
+export const PictureComponent = injectFromApp(stores => ({
+    picturesStore: stores.picturesStore
+}))(observer(PictureComponentBase));
