@@ -17,6 +17,9 @@ To see the library in action, clone the repository and run the example:
 ## Demo
 <img src="https://raw.githubusercontent.com/pvrobays/electron-multi-monitor/HEAD/misc/demo-2-monitor.gif" />
 
+### Demo Project: YouTube Multi-Monitor
+For a full demo application powered by `electron-multi-monitor` and `electron-multi-monitor-react`, check out [youtube-multi-monitor](https://github.com/pvrobays/youtube-multi-monitor) — a two-window YouTube desktop app where Monitor 1 handles searching and browsing while Monitor 2 plays the selected video full-window with synced playback controls, rendered from a single React tree via `<Monitors />` without custom IPC.
+
 ## Getting Started
 You can always check out the code from the demo, found in the `example` folder.
 
